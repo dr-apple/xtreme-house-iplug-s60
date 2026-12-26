@@ -7,7 +7,7 @@
 Custom firmware for the Sonoff S60 smart plug (ESP32-C3): switching, power metering, energy counters and an optional Bluetooth proxy for Home Assistant.
 Web interface, update and backup come from [xtreme-house-core](https://github.com/dr-apple/xtreme-house-core) and look the same on every xtreme house module.
 
-> **Status 0.1.0, first version.** So far tested on a single S60: relay, button, metering with loads up to about 2 kW, counters, countdown, Wi-Fi update, Bluetooth proxy and Home Assistant. The readings have not been compared with a calibrated meter. The first installation from ESPHome has not been tested again with this version. If it fails, the only way back is opening the plug and flashing it over serial. Back up the flash first.
+> **Status 0.1.1.** So far tested on a single S60: relay, button, metering with loads up to about 2 kW, counters, countdown, Wi-Fi update, Bluetooth proxy and Home Assistant. The readings have not been compared with a calibrated meter. The first installation from ESPHome has not been tested again with this version. If it fails, the only way back is opening the plug and flashing it over serial. Back up the flash first.
 
 ## Features
 
@@ -49,7 +49,7 @@ Later updates run through the web interface or in Home Assistant with the [xtrem
 ## First start
 
 1. Without Wi-Fi the device opens the open setup network `XHS60-Setup` (no password) after 30 s. It is switched off as soon as Wi-Fi is connected.
-2. Open `http://192.168.4.1` and enter Wi-Fi and MQTT under *Settings → Network*. The Wi-Fi needs WPA2 or better.
+2. Open `http://192.168.4.1` and enter Wi-Fi and MQTT under *Settings → Network*. *Search Wi-Fi* lists the networks nearby, tap one to take over its name (from 0.1.1). The Wi-Fi needs WPA2 or better.
 
 **Reset Wi-Fi:** Switch the power off and on five times in a row (each time within 10 s). Only the Wi-Fi credentials are deleted.
 
@@ -62,6 +62,7 @@ Home Assistant integrates Bluetooth proxies through its ESPHome integration. The
 - The proxy is off by default. Bluetooth is not running then and port 6053 is closed.
 - The interface is **not encrypted** and has no password. Only enable it in your own trusted network. It cannot be used to switch anything.
 - Wi-Fi and Bluetooth share one antenna. With the proxy enabled the web interface responds a little slower.
+- While *Search Wi-Fi* is running (a few seconds), Bluetooth reception pauses.
 - While Home Assistant connects to a Bluetooth device, reception pauses. With hardly reachable devices that is up to 20 seconds per attempt.
 
 ## Button

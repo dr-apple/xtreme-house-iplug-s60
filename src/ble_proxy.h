@@ -16,6 +16,7 @@ struct BleProxy {
   static const uint8_t MAX_CONN = 3, MAX_CLIENTS = 3, BATCH = 16;
   static const uint16_t PORT = 6053;
   static const size_t OUT_MAX = 16384;
+  static const size_t ADV_MAX = 3072;  // mehr Werbepakete stauen sich nicht an, sonst reicht bei stockendem WLAN der Speicher nicht
   // Merkmale laut ESPHome: Empfang, Verbindungen, Zwischenspeicher in HA, Koppeln, Speicher leeren, Rohdaten, Suchart
   static const uint32_t FEATURES = 1 | 2 | 4 | 8 | 16 | 32 | 64;
 
@@ -24,6 +25,7 @@ struct BleProxy {
 
   // Zahlen für die Weboberfläche
   volatile bool running = false;
+  volatile bool quiet = false;  // Empfang ruht, solange die Weboberfläche WLANs sucht
   volatile uint32_t advSeen = 0;
   volatile uint8_t subscribed = 0, connected = 0;
 
@@ -116,7 +118,7 @@ struct BleProxy {
   // ------------------------------------------------------------ Senden
   static void push(Client &c, uint16_t type, const std::string &body) {
     if (c.fd < 0) return;
-    if (c.out.size() + body.size() > OUT_MAX) {
+    if (c.out.size() + body.size() > (type == ADV_RAW ? ADV_MAX : OUT_MAX)) {
       if (type != ADV_RAW) c.closing = true;  // Gegenstelle nimmt nichts mehr an. Werbepakete dürfen verloren gehen
       return;
     }
@@ -208,6 +210,11 @@ struct BleProxy {
   void scanTick() {
     static uint32_t retry = 0;
     if (!ble_hs_synced() || connecting()) return;
+    if (quiet) {
+      if (ble_gap_disc_active()) ble_gap_disc_cancel();
+      scanDirty = true;
+      return;
+    }
     if (scanDirty && ble_gap_disc_active()) ble_gap_disc_cancel();
     if (ble_gap_disc_active() || millis() - retry < 300) return;
     retry = millis();
@@ -873,6 +880,7 @@ struct BleProxy {
     if (!c.out.empty()) {
       const int n = send(c.fd, c.out.data(), c.out.size(), 0);
       if (n > 0) c.out.erase(0, n);
+      if (c.out.empty() && c.out.capacity() > ADV_MAX) std::string().swap(c.out);  // nach einem Stau den Speicher zurückgeben
       else if (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK) return closeClient(c);
     }
     if (c.closing) closeClient(c);

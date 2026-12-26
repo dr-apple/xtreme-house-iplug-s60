@@ -41,13 +41,14 @@
 #define MQTT_PASS ""
 #endif
 
-#define FW_VERSION "0.1.0"
+#define FW_VERSION "0.1.1"
 #define UPD_REPO "dr-apple/xtreme-house-iplug-s60"
 #define FW_USER_AGENT "xhs60-firmware"
 #include <github_update.h>
 #include <web_update.h>
 #include <device_ip.h>
 #include <device_button.h>
+#include <wifi_scan.h>
 
 static const char *MODEL = "iPlug S60";
 static const char *EXPORT_FORMAT = "xhs60-config";
@@ -752,7 +753,7 @@ static void wifiTick() {
     WiFi.softAP(AP_SSID);  // offen, nur solange kein WLAN verbunden ist
     apOn = true;
   }
-  wifiJoin.tick(millis(), apOn ? 30000 : 5000);  // im Setup-Netz seltener, die Suche stört dessen Verbindung
+  if (!xhWifiScanBusy()) wifiJoin.tick(millis(), apOn ? 30000 : 5000);  // im Setup-Netz seltener, die Suche stört dessen Verbindung
 }
 
 // Nur solange der Proxy läuft, darüber findet ihn Home Assistant
@@ -937,6 +938,9 @@ void loop() {
   }
   ledTick();
   wifiTick();
+  BleProxy &ble = BleProxy::self();
+  ble.quiet = xhWifiScanPending();
+  xhWifiScanTick(wifiJoin.state != WifiJoin::SCAN && !(ble.running && ble_gap_disc_active()));
   netTick();
   btTick();
 #ifdef XHS60_TRIAL

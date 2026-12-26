@@ -327,6 +327,10 @@ static void setupWeb() {
   }, scheduleRestart);
   xhOn(server, "/api/state", HTTP_GET, sendState);
   xhOn(server, "/api/config", HTTP_GET, sendConfig);
+  xhOn(server, "/api/wifi", HTTP_GET, [](XhReq *req) {
+    AUTH_OR_RETURN(req);
+    xhWifiScanSend(req);
+  });
   xhOn(server, "/api/config", HTTP_POST, applyConfig);
   xhOn(server, "/api/network", HTTP_POST, applyNetwork);
   xhOn(server, "/api/password", HTTP_POST, applyPassword);

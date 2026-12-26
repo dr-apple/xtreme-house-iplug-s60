@@ -7,7 +7,7 @@
 Eigene Firmware für den Zwischenstecker Sonoff S60 (ESP32-C3): schalten, Leistung messen, Verbrauch zählen und auf Wunsch Bluetooth-Proxy für Home Assistant.
 Weboberfläche, Update und Sicherung stammen aus [xtreme-house-core](https://github.com/dr-apple/xtreme-house-core) und sehen aus wie bei allen xtreme-house-Modulen.
 
-> **Stand 0.1.0, erste Version.** Bisher auf einem einzigen S60 geprüft: Relais, Taster, Messung mit Last bis etwa 2 kW, Zähler, Countdown, WLAN-Update, Bluetooth-Proxy und Home Assistant. Die Messwerte sind nicht mit einem geeichten Gerät verglichen. Die Erstinstallation von ESPHome aus ist mit dieser Version nicht erneut geprüft. Geht dabei etwas schief, hilft nur Öffnen und seriell flashen. Vorher den Speicher sichern.
+> **Stand 0.1.1.** Bisher auf einem einzigen S60 geprüft: Relais, Taster, Messung mit Last bis etwa 2 kW, Zähler, Countdown, WLAN-Update, Bluetooth-Proxy und Home Assistant. Die Messwerte sind nicht mit einem geeichten Gerät verglichen. Die Erstinstallation von ESPHome aus ist mit dieser Version nicht erneut geprüft. Geht dabei etwas schief, hilft nur Öffnen und seriell flashen. Vorher den Speicher sichern.
 
 ## Funktionen
 
@@ -49,7 +49,7 @@ Spätere Updates laufen über die Weboberfläche oder in Home Assistant mit der 
 ## Erste Inbetriebnahme
 
 1. Ohne WLAN öffnet das Gerät nach 30 s das offene Setup-Netz `XHS60-Setup` (ohne Passwort). Es schaltet sich ab, sobald ein WLAN verbunden ist.
-2. `http://192.168.4.1` öffnen und unter *Einstellungen → Netzwerk* WLAN und MQTT eintragen. Das WLAN braucht mindestens WPA2.
+2. `http://192.168.4.1` öffnen und unter *Einstellungen → Netzwerk* WLAN und MQTT eintragen. *WLAN suchen* zeigt die Netze in der Nähe, antippen übernimmt den Namen (ab 0.1.1). Das WLAN braucht mindestens WPA2.
 
 **WLAN zurücksetzen:** Fünfmal kurz hintereinander den Strom aus- und einschalten (jeweils unter 10 s). Nur die WLAN-Daten werden gelöscht.
 
@@ -62,6 +62,7 @@ Home Assistant bindet Bluetooth-Proxys über die ESPHome-Integration ein. Das Ge
 - Ausgeliefert ist der Proxy aus. Dann läuft kein Bluetooth, und der Port 6053 ist geschlossen.
 - Die Schnittstelle ist **nicht verschlüsselt** und hat kein Passwort. Nur im eigenen, vertrauenswürdigen Netz einschalten. Schalten lässt sich darüber nichts.
 - WLAN und Bluetooth teilen sich eine Antenne. Mit Proxy reagiert die Weboberfläche etwas langsamer.
+- Während *WLAN suchen* läuft (wenige Sekunden), pausiert der Bluetooth-Empfang.
 - Während Home Assistant sich mit einem Bluetooth-Gerät verbindet, pausiert der Empfang. Bei schlecht erreichbaren Geräten sind das bis zu 20 Sekunden je Versuch.
 
 ## Taster
