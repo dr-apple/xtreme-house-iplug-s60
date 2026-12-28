@@ -7,7 +7,7 @@
 Eigene Firmware für den Zwischenstecker Sonoff S60 (ESP32-C3): schalten, Leistung messen, Verbrauch zählen und auf Wunsch Bluetooth-Proxy für Home Assistant.
 Weboberfläche, Update und Sicherung stammen aus [xtreme-house-core](https://github.com/dr-apple/xtreme-house-core) und sehen aus wie bei allen xtreme-house-Modulen.
 
-> **Stand 0.1.2.** Läuft auf vier S60, drei davon direkt von ESPHome per WLAN umgestellt. Ausführlich auf einem S60 geprüft: Relais, Taster, Messung mit Last bis etwa 2 kW, Zähler, Countdown, WLAN-Update, Bluetooth-Proxy und Home Assistant. Die Messwerte sind nicht mit einem geeichten Gerät verglichen. Die Erstinstallation von ESPHome aus ist mit dieser Version nicht erneut geprüft. Geht dabei etwas schief, hilft nur Öffnen und seriell flashen. Vorher den Speicher sichern.
+> **Stand 0.1.2.** Läuft auf vier S60, drei davon direkt von ESPHome per WLAN umgestellt. Ausführlich auf einem S60 geprüft: Relais, Taster, Messung mit Last bis etwa 2 kW, Zähler, Countdown, WLAN-Update, Bluetooth-Proxy und Home Assistant. Die Messwerte sind nicht mit einem geeichten Gerät verglichen. Geht bei der Erstinstallation etwas schief, hilft nur Öffnen und seriell flashen. Vorher den Speicher sichern.
 
 ## Funktionen
 
