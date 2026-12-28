@@ -41,7 +41,8 @@
 #define MQTT_PASS ""
 #endif
 
-#define FW_VERSION "0.1.1"
+#define FW_VERSION "0.1.2"
+#define DEFAULT_NAME "iPlug S60"
 #define UPD_REPO "dr-apple/xtreme-house-iplug-s60"
 #define FW_USER_AGENT "xhs60-firmware"
 #include <github_update.h>
@@ -49,6 +50,7 @@
 #include <device_ip.h>
 #include <device_button.h>
 #include <wifi_scan.h>
+#include <host_name.h>
 
 static const char *MODEL = "iPlug S60";
 static const char *EXPORT_FORMAT = "xhs60-config";
@@ -144,7 +146,7 @@ static void loadDefaults(Settings &s) {
 // Alle Werte in gültige Grenzen bringen (Import, alte Stände)
 static void sanitize(Settings &s) {
   s.gname[24] = s.groom[24] = 0;
-  if (!s.gname[0]) strcpy(s.gname, "iPlug S60");
+  if (!s.gname[0]) strcpy(s.gname, DEFAULT_NAME);
   if (s.gewerk >= NUM_GEW) s.gewerk = 0;
   if (s.powerOn > PON_LETZTER) s.powerOn = PON_LETZTER;
   if (s.btnType != IN_AUS && s.btnType != IN_MEHR) s.btnType = IN_TASTER;
@@ -756,16 +758,20 @@ static void wifiTick() {
   if (!xhWifiScanBusy()) wifiJoin.tick(millis(), apOn ? 30000 : 5000);  // im Setup-Netz seltener, die Suche stört dessen Verbindung
 }
 
+// Ohne eigenen Namen die Kennung, sonst hießen mehrere Stecker gleich
+static const char *hostName() { return strcmp(cfg.gname, DEFAULT_NAME) ? cfg.gname : ""; }
+
 // Nur solange der Proxy läuft, darüber findet ihn Home Assistant
-static bool netUp = false, mdnsUp = false;
+static bool netUp = false;
 static void announceBle() {
   static bool done = false;
-  if (done || !mdnsUp || !BleProxy::self().running) return;
+  if (done || !xhHostUp || !BleProxy::self().running) return;
   done = true;
   String mac = WiFi.macAddress();
   mac.replace(":", "");
   mac.toLowerCase();
   MDNS.addService("esphomelib", "tcp", BleProxy::PORT);
+  mdns_service_instance_name_set("_esphomelib", "_tcp", BleProxy::self().host.c_str());  // unter dieser Kennung kennt HA den Proxy
   MDNS.addServiceTxt("esphomelib", "tcp", "friendly_name", BleProxy::self().friendly.c_str());
   MDNS.addServiceTxt("esphomelib", "tcp", "version", "2026.12.0");
   MDNS.addServiceTxt("esphomelib", "tcp", "mac", mac.c_str());
@@ -780,7 +786,8 @@ static void announceBle() {
 static bool btBoot = false;  // Einstellung beim Start, eine Änderung löst einen Neustart aus
 static void btTick() {
   static uint8_t step = 0;
-  if (!btBoot || step == 2 || !netUp || WiFi.status() != WL_CONNECTED) return;
+  if (step == 2) return announceBle();
+  if (!btBoot || !netUp || WiFi.status() != WL_CONNECTED) return;
   if (step == 0) {
     step = 1;
     updAutoOn = false;
@@ -790,22 +797,16 @@ static void btTick() {
   if (updCheckReq || updChecking || Update.isRunning()) return;
   step = 2;
   btFailed = !BleProxy::self().begin();
-  announceBle();
 }
 
-// Namensdienst und Uhr erst mit WLAN
+// Uhr erst mit WLAN
 static void netTick() {
   static bool started = false;
   if (started || WiFi.status() != WL_CONNECTED) return;
   started = netUp = true;
-  String host = gBase;
-  host.replace("_", "-");
   static String gw;  // die Uhr merkt sich nur den Zeiger
   gw = WiFi.gatewayIP().toString();
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", gw.c_str(), "pool.ntp.org");  // zuerst der Router
-  if (!MDNS.begin(host.c_str())) return;
-  MDNS.addService("http", "tcp", 80);
-  mdnsUp = true;
 }
 
 // connect() kann bei nicht erreichbarem Broker Sekunden dauern, deshalb in einer eigenen Task. Solange gehört ihr mqtt
@@ -899,7 +900,7 @@ void setup() {
   String host = gBase;
   host.replace("_", "-");
   WiFi.persistent(false);
-  WiFi.setHostname(host.c_str());
+  xhHostBegin(hostName(), gBase.c_str());
   WiFi.mode(WIFI_STA);
   WiFi.setMinSecurity(WIFI_AUTH_WPA2_PSK);
   WiFi.setAutoReconnect(false);  // das übernimmt WifiJoin mit dem jeweils stärksten Zugangspunkt
@@ -942,6 +943,7 @@ void loop() {
   ble.quiet = xhWifiScanPending();
   xhWifiScanTick(wifiJoin.state != WifiJoin::SCAN && !(ble.running && ble_gap_disc_active()));
   netTick();
+  xhHostTick(hostName(), gBase.c_str());
   btTick();
 #ifdef XHS60_TRIAL
   trialTick();
