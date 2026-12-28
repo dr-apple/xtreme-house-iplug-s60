@@ -7,7 +7,7 @@
 Custom firmware for the Sonoff S60 smart plug (ESP32-C3): switching, power metering, energy counters and an optional Bluetooth proxy for Home Assistant.
 Web interface, update and backup come from [xtreme-house-core](https://github.com/dr-apple/xtreme-house-core) and look the same on every xtreme house module.
 
-> **Status 0.1.2.** Runs on four S60, three of them converted over Wi-Fi directly from ESPHome. Tested in depth on one S60: relay, button, metering with loads up to about 2 kW, counters, countdown, Wi-Fi update, Bluetooth proxy and Home Assistant. The readings have not been compared with a calibrated meter. If it fails, the only way back is opening the plug and flashing it over serial. Back up the flash first.
+> **Status 0.1.2.** Runs on four S60, three of them converted over Wi-Fi directly from ESPHome. Tested in depth on one S60: relay, button, metering with loads up to about 2 kW, counters, countdown, Wi-Fi update, Bluetooth proxy and Home Assistant. The readings have not been compared with a calibrated meter. If the first installation fails, the only way back is opening the plug and flashing it over serial. Back up the flash first.
 
 ## Features
 
