@@ -41,7 +41,7 @@
 #define MQTT_PASS ""
 #endif
 
-#define FW_VERSION "0.1.2"
+#define FW_VERSION "0.1.3"
 #define DEFAULT_NAME "iPlug S60"
 #define UPD_REPO "dr-apple/xtreme-house-iplug-s60"
 #define FW_USER_AGENT "xhs60-firmware"
